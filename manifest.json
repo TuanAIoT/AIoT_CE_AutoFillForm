@@ -1,9 +1,16 @@
 {
   "manifest_version": 3,
 
-  "name": "CCCD AutoFill",
+  "name": "AIoT Tự động điền thông tin",
 
   "version": "1.0",
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
 
   "permissions": [
     "storage",
@@ -11,7 +18,8 @@
   ],
 
   "host_permissions": [
-    "http://192.168.5.1/*"
+    "http://*/*",
+    "https://*/*"
   ],
 
   "background": {
@@ -19,7 +27,13 @@
   },
 
   "action": {
-    "default_popup": "popup.html"
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
   },
 
   "content_scripts": [

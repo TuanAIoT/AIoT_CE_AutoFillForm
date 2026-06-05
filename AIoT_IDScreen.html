@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>AIoT</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            display: flex; /* Sử dụng flexbox */
+            justify-content: space-between; /* Căn chỉnh các panel cách xa nhau */
+            flex-wrap: wrap; /* Cho phép các panel xuống dòng nếu không đủ không gian */
+        }
+        h1 {
+            font-size: 24px;
+            color: #333;
+        }
+        pre {
+            background-color: #f4f4f4;
+            border: 1px solid #ccc;
+            padding: 10px;
+            overflow: auto;
+            white-space: pre-wrap; /* Cho phép dòng xuống dòng */
+            word-wrap: break-word; /* Đảm bảo không bị tràn ra ngoài */
+        }
+        .panel-info {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 20%;
+        }
+        .panel-event {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 45%;
+        }
+        .panel-camera {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 20%;
+        }
+        .panel-data {
+            width: 100%; /* Chiều rộng của panel dữ liệu nhận được */
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .input-group-info {
+            /* width: 80%; */
+            display: flex; /* Đặt nhãn và ô nhập cạnh nhau */
+            align-items: center; /* Căn giữa theo chiều dọc */
+            margin-bottom: 10px; /* Khoảng cách giữa các nhóm */
+        }
+        .input-group-info input {
+            flex: 5; /* Nhãn chiếm 5 phần */
+        }
+        label {
+            flex: 4; /* Nhãn chiếm 4 phần */
+            margin-right: 10px; /* Khoảng cách giữa nhãn và ô nhập */
+        }
+        input {
+            flex: 10; /* Ô nhập chiếm 10 phần */
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+            width: 100%; /* Để ô nhập chiếm toàn bộ không gian còn lại */
+        }
+
+        .input-group-event {
+            /* width: 50%; */
+            /* Đặt nhãn và ô nhập cạnh nhau */
+            display: flex; 
+             /* Căn giữa theo chiều dọc */
+            /* align-items: center; */
+        }
+        .message-input {
+            flex: 15; /* Tăng kích thước cho ô nhập này */
+            /* Tăng kích thước chữ nếu cần */
+            font-size: 16px; 
+        }
+        .data_qr-input {
+            flex: 15; /* Tăng kích thước cho ô nhập này */
+            /* Tăng kích thước chữ nếu cần */
+            /* font-size: 16px;  */
+            font-size: 16px; 
+        }
+        .received-image-container {
+            display: flex;
+            justify-content: flex-end; /* Căn phải cho hình ảnh */
+            margin-top: 20px; /* Thêm khoảng cách trên */
+        }
+
+        #device-image{
+            max-width: 300px; /* Đặt chiều rộng tối đa cho hình ảnh */
+            max-height: 300px; /* Đặt chiều rộng tối đa cho hình ảnh */
+        }
+        #received-image {
+            max-width: 200px; /* Đặt chiều rộng tối đa cho hình ảnh */
+            margin-left: 70px; /* Thêm khoảng cách bên phải cho hình ảnh */
+        }
+        textarea {
+            width: 100%; /* Chiều rộng của ô nhập */
+            height: 100px; /* Chiều cao của ô nhập */
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 10px;
+            font-family: Arial, sans-serif;
+            resize: none; /* Ngăn chặn thay đổi kích thước */
+        }
+        button {
+            margin-top: 10px; /* Khoảng cách phía trên nút */
+            padding: 10px 15px; /* Padding cho nút */
+            background-color: #007BFF; /* Màu nền của nút */
+            color: white; /* Màu chữ */
+            border: none; /* Không viền */
+            border-radius: 5px; /* Bo tròn các góc */
+            cursor: pointer; /* Con trỏ thay đổi khi hover */
+        }
+        button:hover {
+            background-color: #0056b3; /* Màu nền khi hover */
+        }
+    </style>
+</head>
+<body>
+    <div class="panel-info">
+        <div class="input-group-event">
+            <!-- <h2>Received Image:</h2> -->
+            <img id="received-image" src="" alt="Image from event" style="max-width: 50%; display: none;"/>
+        </div>
+        <h1>Thông tin thiết bị</h1>
+
+        <div class="input-group-info">
+            <label for="serial_device">Serial Device</label>
+            <input type="text" id="serial_device" readonly>
+        </div>
+        <div class="input-group-info">
+            <label for="serial_nfc">Serial NFC</label>
+            <input type="text" id="serial_nfc" readonly>
+        </div>
+
+
+        <div class="input-group-info">
+            <label for="version">Version</label>
+            <input type="text" id="version" readonly>
+        </div>
+
+        <div class="input-group-info">
+            <label for="version_api">Version API</label>
+            <input type="text" id="version_api" readonly>
+        </div>
+
+        <div class="input-group-info">
+            <label for="date">Date</label>
+            <input type="text" id="date" readonly>
+        </div>
+
+    </div>
+    
+    <div class="panel-event">
+        <h1>Thông tin CCCD</h1>
+        <div class="input-group-event">
+            <label for="idCode">Số CCCD</label>
+            <input type="text" id="idCode" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="oldIdCode">Số CMND</label>
+            <input type="text" id="oldIdCode" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="personName">Họ và tên</label>
+            <input type="text" id="personName" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="dateOfBirth">Ngày sinh</label>
+            <input type="text" id="dateOfBirth" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="gender">Giới tính</label>
+            <input type="text" id="gender" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="nationality">Quốc tịch</label>
+            <input type="text" id="nationality" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="race">Dân tộc</label>
+            <input type="text" id="race" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="religion">Tôn giáo</label>
+            <input type="text" id="religion" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="originPlace">Quê quán</label>
+            <input type="text" id="originPlace" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="residencePlace">Nơi thường trú</label>
+            <input type="text" id="residencePlace" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="personalIdentification">Đặc điểm nhận dạng</label>
+            <input type="text" id="personalIdentification" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="issueDate">Ngày cấp</label>
+            <input type="text" id="issueDate" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="expiryDate">Ngày hết hạn</label>
+            <input type="text" id="expiryDate" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="wifeName">Tên vợ/chồng</label>
+            <input type="text" id="wifeName" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="fatherName">Tên bố</label>
+            <input type="text" id="fatherName" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="motherName">Tên mẹ</label>
+            <input type="text" id="motherName" readonly>
+        </div>
+    </div>
+
+    <div class="panel-image">
+        <div class="input-group-info">
+            <label for="image">Camera</label></div>
+            <img id="device-image" src="" alt="Device Image" style="max-width: 100%; display: none;" />
+        <!-- </div> -->
+        <div class="input-group-event">
+            <label for="message">Message</label>
+            <input type="text" id="message" class="message-input" readonly>
+        </div>
+        <div class="input-group-event">
+            <label for="data_qr">QR</label>
+            <!-- <input type="text" id="data_qr" class="large-input" readonly> -->
+            <textarea id="data_qr" class="data_qr-input" ></textarea> <!-- Sử dụng textarea -->
+
+        </div>
+        <button id="reset-button">Reset Data</button> <!-- Nút Reset -->
+        <button id="get-qr-button">Get QR</button> <!-- Nút Gửi Get QR -->
+    </div>
+
+    <div class="panel-data">
+        <h1>Received Data:</h1>
+        <textarea id="received-data" readonly> </textarea>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/3.1.0/socket.io.js"></script>
+    <script>
+        // Kết nối tới server socket.io
+        const socket = io.connect('http://192.168.5.1:8000');  // Địa chỉ và cổng của server
+        const socket_camera = io.connect('http://192.168.5.1:9000');  // Địa chỉ và cổng của server
+        resetForm();
+        // Lắng nghe sự kiện '/info' để nhận toàn bộ thông tin từ server
+        socket.on('/info', (data) => {
+            document.getElementById('version').value = data.version;
+            document.getElementById('serial_nfc').value = data.serial_nfc;
+            document.getElementById('serial_device').value = data.serial_device;
+            document.getElementById('date').value = data.date;
+            document.getElementById('version_api').value = data.version_api;
+
+            // Cập nhật Received Data panel
+            const receivedDataElement = document.getElementById('received-data');
+            receivedDataElement.value += `${JSON.stringify(data, null, 2)}\n\n`;
+            console.log('Thông tin nhận được từ server:', data);
+        });
+
+
+        // Nhận dữ liệu từ /event
+        socket.on('/event', (data) => {
+            if (data.id === 1) {  
+                resetForm();
+                const eventData = data;
+                document.getElementById('message').value = eventData.message;
+
+            }
+            else if (data.id === 2) {  
+                const eventData = data.data;
+                document.getElementById('idCode').value = eventData.idCode;
+                document.getElementById('oldIdCode').value = eventData.oldIdCode;
+                document.getElementById('personName').value = eventData.personName;
+                document.getElementById('dateOfBirth').value = eventData.dateOfBirth;
+                document.getElementById('gender').value = eventData.gender;
+                document.getElementById('nationality').value = eventData.nationality;
+                document.getElementById('race').value = eventData.race;
+                document.getElementById('religion').value = eventData.religion;
+                document.getElementById('originPlace').value = eventData.originPlace;
+                document.getElementById('residencePlace').value = eventData.residencePlace;
+                document.getElementById('personalIdentification').value = eventData.personalIdentification;
+                document.getElementById('issueDate').value = eventData.issueDate;
+                document.getElementById('expiryDate').value = eventData.expiryDate;
+                document.getElementById('wifeName').value = eventData.wifeName; 
+                document.getElementById('fatherName').value = eventData.fatherName;
+                document.getElementById('motherName').value = eventData.motherName;
+            }
+            else if (data.id === 3) {  
+                
+                const eventData = data;
+                document.getElementById('message').value = eventData.message;
+
+            }
+            else if (data.id === 4) {  
+                const imageData = data.data.img_data;
+                const receivedImage = document.getElementById('received-image');
+                receivedImage.src = `data:image/jpeg;base64,${imageData}`; // Đặt src cho ảnh
+                receivedImage.style.display = 'block'; // Hiển thị ảnh
+            }
+            else if (data.id === 6) {  
+                const eventData = data;
+                document.getElementById('data_qr').value = eventData.data;
+
+            }
+            // Cập nhật Received Data panel
+            const receivedDataElement = document.getElementById('received-data');
+            receivedDataElement.value += `${JSON.stringify(data, null, 2)}\n\n`;
+            console.log('Thông tin nhận được từ server:', data);
+        });
+
+
+        // Lắng nghe sự kiện '/image' để nhận hình ảnh từ server
+        socket_camera.on('/image', (data) => {
+            const deviceImage = document.getElementById('device-image');
+            if (data.data) {
+                deviceImage.src = `data:image/jpeg;base64,${data.data}`; // Đặt src cho ảnh
+                deviceImage.style.display = 'block'; // Hiển thị ảnh
+				
+                // Wait until the image is loaded to get dimensions
+                deviceImage.onload = () => {
+                    const width = deviceImage.naturalWidth;
+                    const height = deviceImage.naturalHeight;
+                    frameDimensions.textContent = `Frame Dimensions: ${width} x ${height}`;
+                    frameDimensions.style.display = 'block'; // Show frame dimensions
+                };
+            } else {
+                console.error('Không có dữ liệu hình ảnh nhận được.');
+            }
+            // console.log('Thông tin nhận được từ ảnh:', data);
+        });
+
+        // Lắng nghe sự kiện mất kết nối
+        socket.on('disconnect', () => {
+            console.log('Mất kết nối với server!');
+            resetDeviceInfo(); // Reset thông tin thiết bị khi mất kết nối
+        });
+        // Hàm để reset thông tin thiết bị
+        function resetDeviceInfo() {
+            document.getElementById('serial_device').value = "";
+            document.getElementById('serial_nfc').value = "";
+            document.getElementById('version').value = "";
+            document.getElementById('version_api').value = "";
+            document.getElementById('date').value = "";
+
+            // Cập nhật bảng thông tin nhận được
+            const receivedDataElement = document.getElementById('received-data');
+            receivedDataElement.value += 'Thiết bị đã mất kết nối. Thông tin đã được reset.\n\n';
+            console.log('Thông tin thiết bị đã được reset do mất kết nối.');
+        }
+        function resetForm() {
+                document.getElementById('idCode').value = "";
+                document.getElementById('oldIdCode').value = "";
+                document.getElementById('personName').value = "";
+                document.getElementById('dateOfBirth').value = "";
+                document.getElementById('gender').value = "";
+                document.getElementById('nationality').value = "";
+                document.getElementById('race').value = "";
+                document.getElementById('religion').value = "";
+                document.getElementById('originPlace').value = "";
+                document.getElementById('residencePlace').value = "";
+                document.getElementById('personalIdentification').value = "";
+                document.getElementById('issueDate').value = "";
+                document.getElementById('expiryDate').value = "";
+                document.getElementById('wifeName').value = "";
+                document.getElementById('fatherName').value = "";
+                document.getElementById('motherName').value = "";
+                const receivedImage = document.getElementById('received-image');
+            
+                // Tạo canvas
+                const canvas = document.createElement('canvas');
+                canvas.width = 300; // Kích thước width
+                canvas.height = 400; // Kích thước height
+                
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = 'white'; // Màu trắng
+                ctx.fillRect(0, 0, canvas.width, canvas.height, ); // Vẽ hình chữ nhật màu trắng
+                // Vẽ viền đen
+                ctx.strokeStyle = 'black'; // Màu viền đen
+                ctx.lineWidth = 5; // Độ dày của viền
+                ctx.strokeRect(0, 0, canvas.width, canvas.height); // Vẽ viền cho hình chữ nhật
+
+                // Đặt src của img thành dữ liệu canvas
+                receivedImage.src = canvas.toDataURL(); // Chuyển đổi canvas thành dữ liệu base64
+                receivedImage.style.display = 'block'; // Hiển thị ảnh trắng
+        }
+        // Sự kiện click cho nút Reset
+        document.getElementById('reset-button').onclick = function() {
+            resetForm();    
+            // Làm sạch ô input QR
+            const dataQRElement = document.getElementById('data_qr');
+            dataQRElement.value = '';
+
+            // Làm sạch ô Received Data
+            const receivedDataElement = document.getElementById('received-data');
+            receivedDataElement.value = '';
+
+            console.log('Đã reset dữ liệu.');
+
+            const receivedMessageElement = document.getElementById('message');
+            receivedMessageElement.value = '';
+
+        };
+        // Sự kiện click cho nút get QR
+        document.getElementById('get-qr-button').onclick = function() {
+            socket.emit('/get_qr', { message: "get_qr" }); // Gửi message tới channel
+            console.log('Message "get_qr" đã được gửi tới channel /get_qr');
+        };
+    </script>
+</body>
+</html>

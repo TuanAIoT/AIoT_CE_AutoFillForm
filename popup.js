@@ -1,64 +1,544 @@
-async function loadCard() {
+const DEFAULT_SERVER_URL =
+    "http://192.168.5.1:8000";
 
-    const result =
-        await chrome.storage.local.get(
-            "card"
-        );
+const compactCardFieldIds = new Set([
+    "idCode",
+    "oldIdCode",
+    "dateOfBirth",
+    "gender",
+    "nationality",
+    "race",
+    "religion",
+    "issueDate",
+    "expiryDate"
+]);
 
-    const card =
-        result.card;
+const cardFields = [
+    {
+        id: "idCode",
+        label: "Số CCCD",
+        aliases: ["idCode", "idNumber", "cardNumber", "cccd", "id_card_number"]
+    },
+    {
+        id: "oldIdCode",
+        label: "Số CMND",
+        aliases: ["oldIdCode", "oldIdNumber", "cmnd", "old_id_code"]
+    },
+    {
+        id: "personName",
+        label: "Họ và tên",
+        aliases: ["personName", "fullName", "name", "hoTen"]
+    },
+    {
+        id: "dateOfBirth",
+        label: "Ngày sinh",
+        aliases: ["dateOfBirth", "birthDate", "dob", "ngaySinh"]
+    },
+    {
+        id: "gender",
+        label: "Giới tính",
+        aliases: ["gender", "sex", "gioiTinh"]
+    },
+    {
+        id: "nationality",
+        label: "Quốc tịch",
+        aliases: ["nationality", "quocTich"]
+    },
+    {
+        id: "race",
+        label: "Dân tộc",
+        aliases: ["race", "ethnicity", "nation", "danToc"]
+    },
+    {
+        id: "religion",
+        label: "Tôn giáo",
+        aliases: ["religion", "tonGiao"]
+    },
+    {
+        id: "originPlace",
+        label: "Quê quán",
+        aliases: ["originPlace", "placeOfOrigin", "homeTown", "queQuan"]
+    },
+    {
+        id: "residencePlace",
+        label: "Nơi thường trú",
+        aliases: ["residencePlace", "placeOfResidence", "address", "noiThuongTru"]
+    },
+    {
+        id: "personalIdentification",
+        label: "Đặc điểm nhận dạng",
+        aliases: ["personalIdentification", "identifyingCharacteristics", "dacDiemNhanDang"]
+    },
+    {
+        id: "issueDate",
+        label: "Ngày cấp",
+        aliases: ["issueDate", "dateOfIssue", "ngayCap"]
+    },
+    {
+        id: "expiryDate",
+        label: "Ngày hết hạn",
+        aliases: ["expiryDate", "dateOfExpiry", "expirationDate", "ngayHetHan"]
+    },
+    {
+        id: "wifeName",
+        label: "Tên vợ/chồng",
+        aliases: ["wifeName", "spouseName", "husbandName", "voChong"]
+    },
+    {
+        id: "fatherName",
+        label: "Tên bố",
+        aliases: ["fatherName", "dadName", "tenBo"]
+    },
+    {
+        id: "motherName",
+        label: "Tên mẹ",
+        aliases: ["motherName", "momName", "tenMe"]
+    }
+];
 
-    if (!card)
+const deviceFields = [
+    {
+        id: "serial_device",
+        label: "Serial Device",
+        aliases: ["serial_device", "serialDevice", "deviceSerial", "serial"]
+    },
+    {
+        id: "serial_nfc",
+        label: "Serial NFC",
+        aliases: ["serial_nfc", "serialNfc", "serialNFC", "nfcSerial"]
+    },
+    {
+        id: "version",
+        label: "Version",
+        aliases: ["version", "deviceVersion"]
+    },
+    {
+        id: "version_api",
+        label: "Version API",
+        aliases: ["version_api", "versionApi", "versionAPI", "apiVersion"]
+    },
+    {
+        id: "date",
+        label: "Date",
+        aliases: ["date", "time", "deviceDate"]
+    }
+];
+
+let selectedDeviceIndex = 0;
+let saveServerTimer = null;
+
+function normalizeKey(key) {
+
+    return String(key || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, "");
+}
+
+function valueFromAliases(source, aliases) {
+
+    if (!source)
+        return "";
+
+    const normalized = {};
+
+    Object.keys(source).forEach(
+        (key) => {
+            normalized[normalizeKey(key)] = source[key];
+        }
+    );
+
+    for (const alias of aliases) {
+        const value =
+            normalized[normalizeKey(alias)];
+
+        if (
+            value !== undefined &&
+            value !== null &&
+            value !== ""
+        ) {
+            return value;
+        }
+    }
+
+    return "";
+}
+
+function createField(container, field, options = {}) {
+
+    const row =
+        document.createElement("div");
+
+    row.className =
+        options.compact ? "compact-field" : "field";
+
+    const label =
+        document.createElement("label");
+
+    label.htmlFor =
+        field.id;
+
+    label.textContent =
+        field.label;
+
+    const input =
+        document.createElement(options.multiline ? "textarea" : "input");
+
+    input.id =
+        field.id;
+
+    input.readOnly =
+        true;
+
+    row.append(label, input);
+    container.appendChild(row);
+}
+
+function renderStaticFields() {
+
+    const compactCardContainer =
+        document.getElementById("compactCardFields");
+
+    const cardContainer =
+        document.getElementById("cardFields");
+
+    const deviceContainer =
+        document.getElementById("deviceFields");
+
+    cardFields.forEach(
+        (field) => {
+
+            const isCompact =
+                compactCardFieldIds.has(field.id);
+
+            createField(
+                isCompact ? compactCardContainer : cardContainer,
+                field,
+                {
+                    compact: isCompact,
+                    multiline: [
+                        "originPlace",
+                        "residencePlace",
+                        "personalIdentification"
+                    ].includes(field.id)
+                }
+            );
+
+        }
+    );
+
+    deviceFields.forEach(
+        (field) => createField(
+            deviceContainer,
+            field
+        )
+    );
+}
+
+function setFieldValue(id, value) {
+
+    const el =
+        document.getElementById(id);
+
+    if (!el)
         return;
 
-    document.getElementById(
-        "personName"
-    ).value =
-        card.personName || "";
+    el.value =
+        value || "";
+}
 
-    document.getElementById(
-        "idCode"
-    ).value =
-        card.idCode || "";
+function normalizeDevices(deviceInfo, serverUrl) {
 
-    document.getElementById(
-        "dateOfBirth"
-    ).value =
-        card.dateOfBirth || "";
+    if (!deviceInfo)
+        return [];
+
+    const candidates = [
+        deviceInfo.devices,
+        deviceInfo.deviceList,
+        deviceInfo.list,
+        deviceInfo.data,
+        deviceInfo
+    ];
+
+    for (const candidate of candidates) {
+        if (Array.isArray(candidate)) {
+            return candidate.map(
+                (device) => ({
+                    ...device,
+                    serverUrl: valueFromAliases(
+                        device,
+                        ["serverUrl", "server", "address", "url"]
+                    ) || serverUrl
+                })
+            );
+        }
+    }
+
+    if (typeof deviceInfo === "object") {
+        return [
+            {
+                ...deviceInfo,
+                serverUrl: valueFromAliases(
+                    deviceInfo,
+                    ["serverUrl", "server", "address", "url"]
+                ) || serverUrl
+            }
+        ];
+    }
+
+    return [];
+}
+
+function deviceLabel(device, index) {
+
+    return valueFromAliases(
+        device,
+        ["type", "deviceType", "loaiThietBi", "name", "model", "serial_device"]
+    ) || `Thiết bị ${index + 1}`;
+}
+
+function renderDeviceList(devices) {
+
+    const select =
+        document.getElementById("deviceList");
+
+    select.innerHTML =
+        "";
+
+    if (!devices.length) {
+        const option =
+            document.createElement("option");
+
+        option.value =
+            "";
+
+        option.textContent =
+            "Chưa có thông tin thiết bị";
+
+        select.appendChild(option);
+        return;
+    }
+
+    devices.forEach(
+        (device, index) => {
+            const option =
+                document.createElement("option");
+
+            option.value =
+                String(index);
+
+            option.textContent =
+                deviceLabel(device, index);
+
+            select.appendChild(option);
+        }
+    );
+
+    if (selectedDeviceIndex >= devices.length) {
+        selectedDeviceIndex = 0;
+    }
+
+    select.value =
+        String(selectedDeviceIndex);
+}
+
+function loadDevice(device) {
+
+    deviceFields.forEach(
+        (field) => setFieldValue(
+            field.id,
+            valueFromAliases(device, field.aliases)
+        )
+    );
+}
+
+function normalizeServerUrl(value) {
+
+    const serverUrl =
+        String(value || "").trim();
+
+    if (!serverUrl)
+        return DEFAULT_SERVER_URL;
+
+    if (
+        serverUrl.startsWith("http://") ||
+        serverUrl.startsWith("https://")
+    ) {
+        return serverUrl;
+    }
+
+    return `http://${serverUrl}`;
+}
+
+async function saveServerUrl(serverUrl) {
+
+    await chrome.storage.local.set({
+        serverUrl: normalizeServerUrl(serverUrl)
+    });
+}
+
+async function loadState() {
+
+    const result =
+        await chrome.storage.local.get([
+            "card",
+            "deviceInfo",
+            "deviceInfoUpdatedAt",
+            "serverUrl",
+            "connectionStatus"
+        ]);
+
+    const card =
+        result.card || {};
+
+    cardFields.forEach(
+        (field) => setFieldValue(
+            field.id,
+            valueFromAliases(card, field.aliases)
+        )
+    );
+
+    const serverInput =
+        document.getElementById("serverUrl");
+
+    if (document.activeElement !== serverInput) {
+        setFieldValue(
+            "serverUrl",
+            result.serverUrl || DEFAULT_SERVER_URL
+        );
+    }
+
+    const connectionStatus =
+        result.connectionStatus;
+
+    document.getElementById("connectionStatus").textContent =
+        connectionStatus
+            ? `${connectionStatus.status}: ${connectionStatus.serverUrl}`
+            : "Chưa có trạng thái kết nối";
+
+    document.getElementById("updateTime").textContent =
+        card.readTime
+            ? `Thời gian đọc: ${card.readTime}`
+            : result.deviceInfoUpdatedAt
+                ? `Cập nhật thiết bị: ${result.deviceInfoUpdatedAt}`
+                : "";
+
+    const devices =
+        normalizeDevices(
+            result.deviceInfo,
+            result.serverUrl || DEFAULT_SERVER_URL
+        );
+
+    renderDeviceList(devices);
+    loadDevice(devices[selectedDeviceIndex] || {});
+
+    document.getElementById("deviceList").onchange =
+        async (event) => {
+
+            selectedDeviceIndex =
+                Number(event.target.value || 0);
+
+            const device =
+                devices[selectedDeviceIndex] || {};
+
+            loadDevice(device);
+
+            const nextServerUrl =
+                valueFromAliases(
+                    device,
+                    ["serverUrl", "server", "address", "url"]
+                );
+
+            if (nextServerUrl) {
+                setFieldValue("serverUrl", nextServerUrl);
+                await saveServerUrl(nextServerUrl);
+            }
+
+        };
 }
 
 chrome.action.setBadgeText({
     text: ""
 });
 
-loadCard();
+renderStaticFields();
+loadState();
 
 setInterval(
-    loadCard,
+    loadState,
     1000
 );
+
 document
-.getElementById("btnFill")
-.addEventListener(
-    "click",
-    async () => {
+    .getElementById("btnConfig")
+    .addEventListener(
+        "click",
+        () => {
 
-        console.log("CLICK FILL");
+            const cardSection =
+                document.getElementById("cardSection");
 
-        const [tab] =
-            await chrome.tabs.query({
-                active: true,
-                currentWindow: true
-            });
+            const configSection =
+                document.getElementById("configSection");
 
-        console.log(tab);
+            const isConfigVisible =
+                configSection.classList.contains("active");
 
-        chrome.tabs.sendMessage(
-            tab.id,
-            {
-                action: "fill"
-            }
-        );
+            cardSection.classList.toggle("active", isConfigVisible);
+            configSection.classList.toggle("active", !isConfigVisible);
 
-    }
-);
+            document.getElementById("title").textContent =
+                isConfigVisible
+                    ? "Thông tin căn cước"
+                    : "Cấu hình thiết bị";
+
+        }
+    );
+
+document
+    .getElementById("serverUrl")
+    .addEventListener(
+        "input",
+        (event) => {
+
+            clearTimeout(saveServerTimer);
+
+            saveServerTimer =
+                setTimeout(
+                    () => saveServerUrl(event.target.value),
+                    600
+                );
+
+        }
+    );
+
+document
+    .getElementById("serverUrl")
+    .addEventListener(
+        "blur",
+        (event) => saveServerUrl(event.target.value)
+    );
+
+document
+    .getElementById("btnFill")
+    .addEventListener(
+        "click",
+        async () => {
+
+            const [tab] =
+                await chrome.tabs.query({
+                    active: true,
+                    currentWindow: true
+                });
+
+            if (!tab || !tab.id)
+                return;
+
+            chrome.tabs.sendMessage(
+                tab.id,
+                {
+                    action: "fill"
+                }
+            );
+
+        }
+    );

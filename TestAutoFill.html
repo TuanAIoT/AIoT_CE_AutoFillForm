@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Test AutoFill CCCD</title>
+<style>
+body {
+    max-width: 920px;
+    margin: 24px auto;
+    padding: 0 16px;
+    font-family: Arial, sans-serif;
+    background: #f6f8fb;
+    color: #1f2937;
+}
+
+h1 {
+    margin: 0 0 16px;
+    font-size: 22px;
+}
+
+form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #dbe3ef;
+    border-radius: 8px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field.full {
+    grid-column: 1 / -1;
+}
+
+label {
+    font-size: 13px;
+    color: #475569;
+    font-weight: 600;
+}
+
+input,
+textarea {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 9px 10px;
+    font-size: 14px;
+}
+
+textarea {
+    min-height: 76px;
+    resize: vertical;
+}
+
+.note {
+    margin-bottom: 14px;
+    color: #64748b;
+    font-size: 13px;
+}
+</style>
+</head>
+<body>
+
+<h1>Test AutoFill thông tin căn cước</h1>
+<div class="note">
+    Mở popup extension và bấm “Điền thông tin” để test autofill toàn bộ form.
+</div>
+
+<form>
+    <div class="field">
+        <label for="txtID_CARD_NUMBER">Số CCCD</label>
+        <input id="txtID_CARD_NUMBER" autocomplete="off">
+    </div>
+
+    <div class="field">
+        <label for="txtOLD_ID_CARD_NUMBER">Số CMND</label>
+        <input id="txtOLD_ID_CARD_NUMBER" autocomplete="off">
+    </div>
+
+    <div class="field">
+        <label for="txtFULLNAME">Họ và tên</label>
+        <input id="txtFULLNAME" autocomplete="off">
+    </div>
+
+    <div class="field">
+        <label for="txtBIRTH_DATE">Ngày sinh</label>
+        <input id="txtBIRTH_DATE" autocomplete="off">
+    </div>
+
+    <div class="field">
+        <label for="txtGENDER">Giới tính</label>
+        <input id="txtGENDER" autocomplete="off">
+    </div>
+
+    <div class="field">
+        <label for="txtNATIONALITY">Quốc tịch</label>
+        <input id="txtNATIONALITY" autocomplete="off">
+    </div>
+
+    <div class="field">
+        <label for="txtETHNICITY">Dân tộc</label>
+        <input id="txtETHNICITY" autocomplete="off">
+    </div>
+
+    <div class="field">
+        <label for="txtRELIGION">Tôn giáo</label>
+        <input id="txtRELIGION" autocomplete="off">
+    </div>
+
+    <div class="field full">
+        <label for="txtORIGIN_PLACE">Quê quán</label>
+        <textarea id="txtORIGIN_PLACE"></textarea>
+    </div>
+
+    <div class="field full">
+        <label for="txtRESIDENCE_PLACE">Nơi thường trú</label>
+        <textarea id="txtRESIDENCE_PLACE"></textarea>
+    </div>
+
+    <div class="field full">
+        <label for="txtPERSONAL_IDENTIFICATION">Đặc điểm nhận dạng</label>
+        <textarea id="txtPERSONAL_IDENTIFICATION"></textarea>
+    </div>
+
+    <div class="field">
+        <label for="txtISSUE_DATE">Ngày cấp</label>
+        <input id="txtISSUE_DATE" autocomplete="off">
+    </div>
+
+    <div class="field">
+        <label for="txtEXPIRY_DATE">Ngày hết hạn</label>
+        <input id="txtEXPIRY_DATE" autocomplete="off">
+    </div>
+
+    <div class="field">
+        <label for="txtSPOUSE_NAME">Tên vợ/chồng</label>
+        <input id="txtSPOUSE_NAME" autocomplete="off">
+    </div>
+
+    <div class="field">
+        <label for="txtFATHER_NAME">Tên bố</label>
+        <input id="txtFATHER_NAME" autocomplete="off">
+    </div>
+
+    <div class="field">
+        <label for="txtMOTHER_NAME">Tên mẹ</label>
+        <input id="txtMOTHER_NAME" autocomplete="off">
+    </div>
+</form>
+
+</body>
+</html>
