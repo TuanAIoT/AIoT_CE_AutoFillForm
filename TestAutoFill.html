@@ -5,7 +5,7 @@
 <title>Test AutoFill CCCD</title>
 <style>
 body {
-    max-width: 920px;
+    max-width: 980px;
     margin: 24px auto;
     padding: 0 16px;
     font-family: Arial, sans-serif;
@@ -14,8 +14,14 @@ body {
 }
 
 h1 {
-    margin: 0 0 16px;
+    margin: 0 0 8px;
     font-size: 22px;
+}
+
+h2 {
+    grid-column: 1 / -1;
+    margin: 6px 0 0;
+    font-size: 16px;
 }
 
 form {
@@ -45,13 +51,15 @@ label {
 }
 
 input,
-textarea {
+textarea,
+select {
     box-sizing: border-box;
     width: 100%;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     padding: 9px 10px;
     font-size: 14px;
+    background: #ffffff;
 }
 
 textarea {
@@ -64,16 +72,32 @@ textarea {
     color: #64748b;
     font-size: 13px;
 }
+
+.select2-selection__rendered {
+    display: block;
+    min-height: 20px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 9px 10px;
+    background: #ffffff;
+}
+
+.select2-selection__clear {
+    margin-right: 6px;
+    color: #64748b;
+}
 </style>
 </head>
 <body>
 
 <h1>Test AutoFill thông tin căn cước</h1>
 <div class="note">
-    Mở popup extension và bấm “Điền thông tin” để test autofill toàn bộ form.
+    Mở popup extension và bấm “Điền thông tin” để test nhiều kiểu mapping: ID trực tiếp, Select2, input theo name/placeholder/data attribute.
 </div>
 
 <form>
+    <h2>Form dùng ID mặc định</h2>
+
     <div class="field">
         <label for="txtID_CARD_NUMBER">Số CCCD</label>
         <input id="txtID_CARD_NUMBER" autocomplete="off">
@@ -152,6 +176,48 @@ textarea {
     <div class="field">
         <label for="txtMOTHER_NAME">Tên mẹ</label>
         <input id="txtMOTHER_NAME" autocomplete="off">
+    </div>
+
+    <h2>Form dùng thuộc tính giống web thực tế</h2>
+
+    <div class="field">
+        <label for="cboGENDER_ID">Giới tính dạng select</label>
+        <select id="cboGENDER_ID">
+            <option value="">Chọn giới tính</option>
+            <option value="Nam">Nam</option>
+            <option value="Nữ">Nữ</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label>Giới tính dạng Select2 rendered</label>
+        <span class="select2-selection__rendered" id="select2-cboGENDER_ID-container" role="textbox" aria-readonly="true" title="">
+            <span class="select2-selection__clear">×</span>
+            Chọn giới tính
+        </span>
+    </div>
+
+    <div class="field">
+        <label>Ngày cấp theo placeholder</label>
+        <input
+            class="flex-grow min-w-0 bg-transparent py-1 pe-2 text-sm focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 lowercase"
+            data-aiot-field="issueDate"
+            name="issueDate"
+            placeholder="dd/MM/yyyy"
+            spellcheck="false"
+            value="">
+    </div>
+
+    <div class="field full">
+        <label>Địa chỉ thường trú theo name/data-e2e</label>
+        <input
+            class="flex h-10 w-full rounded-md border border-input bg-background px-3 pr-8 py-2 text-sm ring-offset-background placeholder:text-muted-foreground"
+            data-e2e="self-email-field"
+            placeholder="ví dụ: Tòa nhà Keangnam Landmark 72, E6 Phạm Hùng, Hà Nội"
+            name="diaChiThuongTru"
+            id="test-dia-chi-thuong-tru"
+            aria-invalid="false"
+            value="">
     </div>
 </form>
 

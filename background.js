@@ -145,6 +145,37 @@ async function connectSocket(serverUrl) {
                 data
             );
 
+            if (data.id === 1) {
+
+                const resetAt =
+                    new Date().toLocaleString();
+
+                await chrome.storage.local.remove([
+                    "card",
+                    "lastAutofillLog"
+                ]);
+
+                await chrome.storage.local.set({
+                    cardResetAt: resetAt,
+                    lastReaderEvent: {
+                        id: data.id,
+                        message: data.message || "",
+                        receivedAt: resetAt
+                    }
+                });
+
+                chrome.action.setBadgeText({
+                    text: ""
+                });
+
+                console.log(
+                    "CARD RESET BY EVENT ID 1",
+                    data
+                );
+
+                return;
+            }
+
             if (data.id === 2) {
 
                 const card = {
@@ -153,7 +184,11 @@ async function connectSocket(serverUrl) {
                 };
 
                 await chrome.storage.local.set({
-                    card: card
+                    card: card,
+                    lastReaderEvent: {
+                        id: data.id,
+                        receivedAt: card.readTime
+                    }
                 });
 
                 chrome.action.setBadgeText({

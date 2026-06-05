@@ -1,6 +1,24 @@
 const DEFAULT_SERVER_URL =
     "http://192.168.5.1:8000";
 
+const deviceTypePresets = [
+    {
+        id: "EA09",
+        name: "EA09",
+        serverUrl: "http://192.168.5.1:8000"
+    },
+    {
+        id: "EA09N",
+        name: "EA09N",
+        serverUrl: "http://127.0.0.1"
+    },
+    {
+        id: "E4",
+        name: "E4",
+        serverUrl: "https://192.168.5.1:8000"
+    }
+];
+
 const compactCardFieldIds = new Set([
     "idCode",
     "oldIdCode",
@@ -127,6 +145,23 @@ const deviceFields = [
 let selectedDeviceIndex = 0;
 let saveServerTimer = null;
 
+function mappingProfiles() {
+
+    return AIOT_AUTOFILL.mappingProfiles;
+}
+
+function cardFieldLabel(fieldId) {
+
+    const field =
+        cardFields.find(
+            (item) => item.id === fieldId
+        );
+
+    return field
+        ? field.label
+        : fieldId;
+}
+
 function normalizeKey(key) {
 
     return String(key || "")
@@ -232,6 +267,100 @@ function renderStaticFields() {
             field
         )
     );
+
+    renderMappingProfiles();
+    renderDeviceTypePresets();
+}
+
+function renderDeviceTypePresets() {
+
+    const select =
+        document.getElementById("deviceTypePreset");
+
+    if (!select)
+        return;
+
+    select.innerHTML =
+        "";
+
+    deviceTypePresets.forEach(
+        (preset) => {
+            const option =
+                document.createElement("option");
+
+            option.value =
+                preset.id;
+
+            option.textContent =
+                `${preset.name} - ${preset.serverUrl}`;
+
+            select.appendChild(option);
+        }
+    );
+
+    const customOption =
+        document.createElement("option");
+
+    customOption.value =
+        "custom";
+
+    customOption.textContent =
+        "Tùy chỉnh";
+
+    select.appendChild(customOption);
+}
+
+function presetIdFromServerUrl(serverUrl) {
+
+    const normalized =
+        normalizeServerUrl(serverUrl);
+
+    const preset =
+        deviceTypePresets.find(
+            (item) => item.serverUrl === normalized
+        );
+
+    return preset
+        ? preset.id
+        : "custom";
+}
+
+function renderMappingProfiles() {
+
+    const select =
+        document.getElementById("mappingProfile");
+
+    if (!select)
+        return;
+
+    select.innerHTML =
+        "";
+
+    Object.entries(mappingProfiles()).forEach(
+        ([id, profile]) => {
+            const option =
+                document.createElement("option");
+
+            option.value =
+                id;
+
+            option.textContent =
+                profile.name;
+
+            select.appendChild(option);
+        }
+    );
+
+    const customOption =
+        document.createElement("option");
+
+    customOption.value =
+        "custom";
+
+    customOption.textContent =
+        "Custom";
+
+    select.appendChild(customOption);
 }
 
 function setFieldValue(id, value) {
@@ -384,7 +513,11 @@ async function loadState() {
             "deviceInfo",
             "deviceInfoUpdatedAt",
             "serverUrl",
-            "connectionStatus"
+            "connectionStatus",
+            "mappingProfile",
+            "customMappings",
+            "lastAutofillLog",
+            "cardResetAt"
         ]);
 
     const card =
@@ -418,9 +551,41 @@ async function loadState() {
     document.getElementById("updateTime").textContent =
         card.readTime
             ? `Thời gian đọc: ${card.readTime}`
+            : result.cardResetAt
+                ? `Đã reset dữ liệu: ${result.cardResetAt}`
             : result.deviceInfoUpdatedAt
                 ? `Cập nhật thiết bị: ${result.deviceInfoUpdatedAt}`
                 : "";
+
+    const log =
+        result.lastAutofillLog;
+
+    document.getElementById("autofillLog").textContent =
+        log
+            ? `Điền gần nhất: ${log.successCount}/${log.totalCount} trường thành công lúc ${log.filledAt}`
+            : "";
+
+    const successLabels =
+        (log?.successFields || []).map(
+            (item) => cardFieldLabel(item.field)
+        );
+
+    const noTargetLabels =
+        (log?.noTargetFields || []).map(
+            (item) => cardFieldLabel(item.field)
+        );
+
+    document.getElementById("autofillLogDetail").textContent =
+        log
+            ? [
+                successLabels.length
+                    ? `Thành công: ${successLabels.join(", ")}`
+                    : "",
+                noTargetLabels.length
+                    ? `Không tìm thấy ô: ${noTargetLabels.join(", ")}`
+                    : ""
+            ].filter(Boolean).join(" | ")
+            : "";
 
     const devices =
         normalizeDevices(
@@ -454,6 +619,43 @@ async function loadState() {
             }
 
         };
+
+    const mappingProfile =
+        result.mappingProfile || "default";
+
+    const deviceTypeSelect =
+        document.getElementById("deviceTypePreset");
+
+    if (deviceTypeSelect && document.activeElement !== deviceTypeSelect) {
+        deviceTypeSelect.value =
+            presetIdFromServerUrl(result.serverUrl || DEFAULT_SERVER_URL);
+    }
+
+    const mappingSelect =
+        document.getElementById("mappingProfile");
+
+    if (mappingSelect && document.activeElement !== mappingSelect) {
+        mappingSelect.value =
+            mappingProfile;
+    }
+
+    const customMappings =
+        result.customMappings || mappingProfiles()[mappingProfile]?.mappings || {};
+
+    const customMappingsInput =
+        document.getElementById("customMappings");
+
+    if (
+        customMappingsInput &&
+        document.activeElement !== customMappingsInput
+    ) {
+        customMappingsInput.value =
+            JSON.stringify(
+                customMappings,
+                null,
+                2
+            );
+    }
 }
 
 chrome.action.setBadgeText({
@@ -507,6 +709,86 @@ document
                     () => saveServerUrl(event.target.value),
                     600
                 );
+
+        }
+    );
+
+document
+    .getElementById("deviceTypePreset")
+    .addEventListener(
+        "change",
+        async (event) => {
+
+            const preset =
+                deviceTypePresets.find(
+                    (item) => item.id === event.target.value
+                );
+
+            if (!preset)
+                return;
+
+            setFieldValue(
+                "serverUrl",
+                preset.serverUrl
+            );
+
+            await saveServerUrl(preset.serverUrl);
+
+        }
+    );
+
+document
+    .getElementById("mappingProfile")
+    .addEventListener(
+        "change",
+        async (event) => {
+
+            const profileId =
+                event.target.value;
+
+            await chrome.storage.local.set({
+                mappingProfile: profileId
+            });
+
+            if (profileId !== "custom") {
+                document.getElementById("customMappings").value =
+                    JSON.stringify(
+                        mappingProfiles()[profileId].mappings,
+                        null,
+                        2
+                    );
+            }
+
+        }
+    );
+
+document
+    .getElementById("btnSaveMappings")
+    .addEventListener(
+        "click",
+        async () => {
+
+            const input =
+                document.getElementById("customMappings");
+
+            let parsed;
+
+            try {
+                parsed =
+                    JSON.parse(input.value || "{}");
+            } catch (error) {
+                input.focus();
+                alert("Mapping custom không phải JSON hợp lệ.");
+                return;
+            }
+
+            await chrome.storage.local.set({
+                mappingProfile: "custom",
+                customMappings: parsed
+            });
+
+            document.getElementById("mappingProfile").value =
+                "custom";
 
         }
     );
